@@ -1,14 +1,13 @@
 <script lang="ts" setup>
-import { inject, onMounted, ref, type PropType } from 'vue';
+import { inject, onMounted, ref } from 'vue';
 import { StarSystem } from '../../StarSystem';
 import DisplayElement from './displayElement.vue';
 import ModalFull from '../ModalFull.vue';
 
 const SystemID = defineModel('id', { type: Number });
-const System = defineModel('system', { type: Object as PropType<StarSystem>, default: new StarSystem });
+const System = defineModel<StarSystem>("system", { default: () => new StarSystem() });
 
 const changeModalOpen = ref(false);
-
 const SystemNames = ref();
 let url = inject('phpURL');
 async function getSystemNames() {
@@ -47,10 +46,10 @@ onMounted(async () => {
 		<DisplayElement class="wide content" v-for="element in System.elements" :element="element" />
 	</div>
 	<ModalFull v-if="changeModalOpen" @close-pressed="changeModalOpen = false">
-		<button v-for="system in SystemNames" @click="async () => { 
+		<button v-for="system in SystemNames" @click="async () => {
 			let returned: StarSystem = await getSystemFromID(system.id);
 			System = returned;
-			SystemID = system.id; 
+			SystemID = system.id;
 			changeModalOpen = false;
 		}">
 					<p>ID: {{ system.id }}</p>
@@ -72,7 +71,7 @@ onMounted(async () => {
 	.name {
 		font-size: larger;
 	}
-	
+
 	.sysInfo {
 		border: 2px solid var(--line_color);
 		margin: auto;
@@ -84,7 +83,7 @@ onMounted(async () => {
 	.contentHolder {
 		display: flex;
 		flex-wrap: wrap;
-		
+
 		& p, pre {
 			margin:auto;
 			padding: 0 .5rem;
@@ -97,11 +96,11 @@ onMounted(async () => {
 		& .hoverable:hover {
 			background-color: hsl(from var(--lighter_background) h calc(s - 5) calc(l + 10));
 		}
-		
+
 		pre {
 			font: inherit;
 		}
-		
+
 		& .content {
 			width: fit-content;
 			max-width: 95%;
